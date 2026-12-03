@@ -1,0 +1,20 @@
+const express=require('express');const cors=require('cors');const multer=require('multer');const bcrypt=require('bcryptjs');const jwt=require('jsonwebtoken');const fs=require('fs');const path=require('path');
+const app=express();const PORT=process.env.PORT||3000;const SECRET=process.env.JWT||'light-secret-change-me';
+app.use(cors());app.use(express.json({limit:'2mb'}));
+if(!fs.existsSync('uploads'))fs.mkdirSync('uploads');
+const up=multer({dest:'uploads/',limits:{fileSize:50*1024*1024}});
+function db(f,d){const p=path.join(__dirname,f+'.json');if(d!==undefined)fs.writeFileSync(p,JSON.stringify(d,null,2));if(!fs.existsSync(p))fs.writeFileSync(p,'[]');return JSON.parse(fs.readFileSync(p));}
+function auth(req,res,next){const h=req.headers.authorization||'';try{req.u=jwt.verify(h.replace('Bearer ',''),SECRET);next();}catch(e){return res.status(401).json({err:'login'});}}
+function need(...roles){return (req,res,next)=>{if(!roles.includes(req.u.role))return res.status(403).json({err:'no access'});next();};}
+app.use('/',express.static(path.join(__dirname,'..')));
+app.post('/api/auth/register',async(req,res)=>{const {name,email,pass}=req.body;if(!name||!email||!pass)return res.status(400).json({err:'bad'});let us=db('users');if(us.find(x=>x.email===email))return res.status(400).json({err:'exists'});const role=us.length===0?'OWNER':'USER';const h=await bcrypt.hash(pass,10);const u={id:Date.now()+'',name,email,pass:h,role,date:Date.now()};us.push(u);db('users',us);const t=jwt.sign({email,role},SECRET,{expiresIn:'7d'});res.json({token:t,role});});
+app.post('/api/auth/login',async(req,res)=>{const {email,pass}=req.body;const us=db('users');const u=us.find(x=>x.email===email);if(!u)return res.status(400).json({err:'bad'});if(!await bcrypt.compare(pass,u.pass))return res.status(400).json({err:'bad'});const t=jwt.sign({email:u.email,role:u.role},SECRET,{expiresIn:'7d'});res.json({token:t,role:u.role,name:u.name});});
+app.post('/api/auth/role',auth,need('ADMIN','DEVELOPER','OWNER'),(req,res)=>{const {email,role}=req.body;if(req.u.role==='ADMIN'&&!['USER','STAFF'].includes(role))return res.status(403).json({err:'admin only STAFF'});if(req.u.role==='DEVELOPER'&&['OWNER','DEVELOPER'].includes(role))return res.status(403).json({err:'no'});let us=db('users');const f=us.find(x=>x.email===email);if(!f)return res.status(404).json({err:'nf'});f.role=role;db('users',us);res.json({ok:1});});
+app.get('/api/tickets',auth,(req,res)=>{let t=db('tickets');if(!['STAFF','ADMIN','DEVELOPER','OWNER'].includes(req.u.role))t=t.filter(x=>x.email===req.u.email);res.json(t);});
+app.post('/api/tickets',auth,(req,res)=>{let t=db('tickets');const o={id:Date.now()+'',name:req.u.email,subject:String(req.body.subject||'').slice(0,120),text:String(req.body.text||'').slice(0,2000),status:'باز',replies:[],date:Date.now()};t.push(o);db('tickets',t);res.json(o);});
+app.post('/api/tickets/:id/reply',auth,(req,res)=>{let t=db('tickets');const f=t.find(x=>x.id===req.params.id);if(!f)return res.status(404).json({});f.replies.push({who:req.u.email,text:String(req.body.text||'').slice(0,1000)});db('tickets',t);res.json(f);});
+app.post('/api/upload',auth,up.single('file'),(req,res)=>{const url='/uploads/'+req.file.filename+'-'+req.file.originalname;fs.renameSync(req.file.path,path.join(__dirname,'..'+url));res.json({url:'https://light-website.gt.tc'+url});});
+app.use('/uploads',express.static(path.join(__dirname,'uploads')));
+app.post('/api/sms/send',(req,res)=>{const {phone}=req.body;const code=Math.floor(100000+Math.random()*900000)+'';let s={};try{s=JSON.parse(fs.readFileSync('sms.json'));}catch(e){}s[phone]={code,exp:Date.now()+120000};fs.writeFileSync('sms.json',JSON.stringify(s));console.log('SMS',phone,code);res.json({ok:1,dev:code});});
+app.post('/api/sms/verify',(req,res)=>{const {phone,code}=req.body;let s={};try{s=JSON.parse(fs.readFileSync('sms.json'));}catch(e){}if(s[phone]&&s[phone].code===code&&s[phone].exp>Date.now()){res.json({ok:1});}else res.status(400).json({err:'bad code'});});
+app.listen(PORT,()=>console.log('Light backend on '+PORT));

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>آپلودر | Light</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header id="header"><nav class="nav container">
+<a class="logo" href="index.html"><span class="logo-badge"><svg viewBox="0 0 48 48" width="26" height="26"><rect width="48" height="48" rx="13" fill="#fff" opacity=".22"/><path d="M17 11h7v19h13v7H17V11z" fill="#fff"/></svg></span>Light <small>آپلودر</small></a>
+<ul class="nav-links" id="navLinks"><li><a href="index.html">خانه</a></li><li><a href="lightapp.html">لایت‌اپ</a></li><li><a href="support.html">پشتیبانی</a></li></ul>
+<div class="nav-left"><span id="clock" class="clock-pill">...</span><button id="langBtn">EN</button><button id="themeBtn">🌙</button><span id="authArea"></span><div class="menu-btn" id="menuBtn">☰</div></div>
+</nav></header>
+<main class="container"><div class="breadcrumb"><a href="index.html">خانه</a> / <a href="lightapp.html">لایت‌اپ</a> / <b>آپلودر</b></div>
+<div class="app reveal"><h2>📤 آپلودر لایت</h2><p class="muted">فایل بده، لینک عمومی بگیر که همه‌جا کار میکنه. مثل PicoFile + کد آماده HTML.</p>
+<div id="drop" class="drop">بکش و رها کن یا <label style="color:#6D28D9;font-weight:800;cursor:pointer">انتخاب کن<input type="file" id="fileInp" multiple hidden></label><p class="muted" style="font-size:.83rem">آپلود عمومی روی هاست رایگان، بعداً روی دامنه خودت میره</p></div>
+<p id="upStat" class="muted" style="margin-top:8px"></p>
+<div class="toolbar"><input id="fSearch" placeholder="🔍 جست‌وجو..."><button class="btn-ghost" id="clearAll">پاک کردن تاریخچه</button></div>
+<div id="fList"></div><p id="fEmpty" class="muted" style="text-align:center">هنوز آپلودی نیست.</p>
+</div></main>
+<div id="toast"></div><script src="script.js"></script>
+<script>
+let hist=[];try{hist=JSON.parse(localStorage.getItem('light_pub_up_v1')||'[]');}catch(e){}
+function saveH(){try{localStorage.setItem('light_pub_up_v1',JSON.stringify(hist.slice(-30)));}catch(e){}}
+function renderH(){const q=(document.getElementById('fSearch').value||'').trim();const box=document.getElementById('fList');box.innerHTML='';const l=hist.filter(f=>!q||f.name.includes(q)).slice().reverse();document.getElementById('fEmpty').style.display=l.length?'none':'block';l.forEach(f=>{const d=document.createElement('div');d.className='ticket';const h=document.createElement('div');h.className='ticket-head';const b=document.createElement('b');b.textContent=f.name;const s=document.createElement('span');s.className='status';s.textContent=new Date(f.date).toLocaleDateString('fa-IR');h.append(b,s);let prev=null;if(f.url.match(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i)){prev=document.createElement('img');prev.src=f.url;prev.style.cssText='width:100%;border-radius:12px;margin-top:8px;max-height:260px;object-fit:contain;background:#0F1D33';}const lk=document.createElement('div');lk.className='linkbox';lk.dir='ltr';lk.textContent=f.url;const row=document.createElement('div');row.className='ticket-actions';function btn(t,fn){const x=document.createElement('button');x.className='btn-ghost';x.textContent=t;x.onclick=fn;row.appendChild(x);return x;}btn('👁 مشاهده',()=>window.open(f.url,'_blank'));btn('🔗 کپی لینک',()=>navigator.clipboard&&navigator.clipboard.writeText(f.url).then(()=>toast('لینک کپی شد')));btn('<> HTML',()=>navigator.clipboard&&navigator.clipboard.writeText('<a href="'+f.url+'" target="_blank">'+f.name+'</a>').then(()=>toast('کد HTML کپی شد')));btn('🖼 IMG',()=>navigator.clipboard&&navigator.clipboard.writeText('<img src="'+f.url+'" alt="'+f.name+'" style="max-width:100%">').then(()=>toast('کد عکس کپی شد')));btn('📄 صفحه Light',()=>{const u=location.href.split('uploader.html')[0]+'file.html?u='+encodeURIComponent(f.url);navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>toast('لینک صفحه Light کپی شد'));window.open(u,'_blank');});const del=document.createElement('button');del.className='btn-ghost del';del.textContent='حذف';del.onclick=()=>{hist=hist.filter(x=>x.url!==f.url||x.date!==f.date);saveH();renderH();};row.appendChild(del);d.append(h);if(prev)d.appendChild(prev);d.append(lk,row);box.appendChild(d);});}
+async function up0x(file){const fd=new FormData();fd.append('file',file);const r=await fetch('https://0x0.st',{method:'POST',body:fd});if(!r.ok)throw 0;const t=(await r.text()).trim();if(!t.startsWith('http'))throw 0;return t;}
+async function upCat(file){const fd=new FormData();fd.append('reqtype','fileupload');fd.append('fileToUpload',file);const r=await fetch('https://catbox.moe/user/api.php',{method:'POST',body:fd});const t=(await r.text()).trim();if(!t.startsWith('http'))throw 0;return t;}
+async function addFiles(list){for(const fl of list){document.getElementById('upStat').textContent='در حال آپلود '+fl.name+' ...';try{let url='';try{url=await up0x(fl);}catch(e){url=await upCat(fl);}hist.push({name:fl.name,url:url,date:Date.now()});saveH();renderH();toast('آپلود شد!');}catch(e){toast('آپلود ناموفق بود، دوباره تلاش کن');}}document.getElementById('upStat').textContent='';}
+const drop=document.getElementById('drop');['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+document.getElementById('fileInp').addEventListener('change',e=>addFiles(e.target.files));
+document.getElementById('fSearch').addEventListener('input',renderH);
+document.getElementById('clearAll').onclick=()=>{if(confirm('پاک شود؟')){hist=[];saveH();renderH();}};
+renderH();
+</script>
+</body>
+</html>

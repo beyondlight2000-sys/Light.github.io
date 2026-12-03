@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فایل | Light</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header id="header"><nav class="nav container"><a class="logo" href="index.html"><span class="logo-badge"><svg viewBox="0 0 48 48" width="26" height="26"><rect width="48" height="48" rx="13" fill="#fff" opacity=".22"/><path d="M17 11h7v19h13v7H17V11z" fill="#fff"/></svg></span>Light</a><div class="nav-left"><span id="clock" class="clock-pill">...</span><button id="themeBtn">🌙</button><span id="authArea"></span></div></nav></header>
+<main class="container"><div class="app reveal" style="text-align:center;margin-top:18px"><h2>📄 مشاهده فایل</h2><p class="muted" id="info">...</p><div id="prev"></div><div id="codes" style="display:none"><div class="linkbox" dir="ltr" id="lk"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn-ghost" id="c1">🔗 کپی لینک</button><button class="btn-ghost" id="c2"><> HTML</button><a href="uploader.html" class="btn btn-small">آپلودر</a></div></div></div></main>
+<div id="toast"></div><script src="script.js"></script>
+<script>
+const u=new URLSearchParams(location.search).get('u')||new URLSearchParams(location.search).get('url');
+if(!u){document.getElementById('info').textContent='لینکی داده نشده. از آپلودر لینک بگیر.';}
+else{document.getElementById('info').textContent=u;document.getElementById('lk').textContent=u;document.getElementById('codes').style.display='block';if(u.match(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i))document.getElementById('prev').innerHTML='<img src="'+u.replace(/"/g,'')+'" style="max-width:100%;border-radius:16px;margin-top:12px">';else if(u.match(/\.(mp4|webm)(\?|$)/i))document.getElementById('prev').innerHTML='<video src="'+u.replace(/"/g,'')+'" controls style="max-width:100%;border-radius:16px;margin-top:12px"></video>';else document.getElementById('prev').innerHTML='<div style="font-size:3.5rem;margin-top:10px">📦</div><a class="btn" style="margin-top:10px" href="'+u.replace(/"/g,'')+'" target="_blank">باز کردن / دانلود</a>';document.getElementById('c1').onclick=()=>navigator.clipboard.writeText(u).then(()=>toast('کپی شد'));document.getElementById('c2').onclick=()=>navigator.clipboard.writeText('<a href="'+u+'">فایل Light</a>').then(()=>toast('کپی شد'));}
+</script>
+</body>
+</html>

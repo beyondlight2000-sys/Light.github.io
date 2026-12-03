@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پروفایل | Light</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header id="header"><nav class="nav container"><a class="logo" href="index.html"><span class="logo-badge"><svg viewBox="0 0 48 48" width="26" height="26"><rect width="48" height="48" rx="13" fill="#fff" opacity=".22"/><path d="M17 11h7v19h13v7H17V11z" fill="#fff"/></svg></span>Light <small>پروفایل</small></a>
+<ul class="nav-links" id="navLinks"><li><a href="index.html">خانه</a></li><li><a href="lightapp.html">لایت‌اپ</a></li><li><a href="support.html">پشتیبانی</a></li></ul>
+<div class="nav-left"><span id="clock" class="clock-pill">...</span><button id="themeBtn">🌙</button><span id="authArea"></span><div class="menu-btn" id="menuBtn">☰</div></div></nav></header>
+<main class="container"><div class="breadcrumb"><a href="index.html">خانه</a> / <b>پروفایل</b></div>
+<div id="noU" class="app reveal" style="display:none;text-align:center"><h2>وارد نشدی</h2><p class="muted">برای دیدن پروفایل وارد شو.</p><button class="btn" onclick="openAuth()">ورود</button></div>
+<div id="yesU" style="display:none">
+<div class="profile-head reveal"><div class="avatar lg" id="pAv">U</div><div style="flex:1"><h2 id="pName">کاربر</h2><div class="muted" id="pMail"></div><div style="margin-top:6px"><span class="rank" id="pRank">USER</span> <span class="muted small" id="pDate"></span></div></div><button class="btn-ghost del" id="logoutBtn">خروج</button></div>
+<div class="about-grid" style="margin-top:12px"><div class="card reveal"><h3>✏️ تنظیمات پروفایل</h3><div class="ticket-form"><input id="eName" placeholder="نام نمایشی"><input id="ePass" type="password" placeholder="رمز جدید (اختیاری)"><button class="btn" id="saveBtn">ذخیره</button></div></div>
+<div class="card reveal"><h3>📊 فعالیت من</h3><p class="muted" id="pStats"></p><button class="btn-ghost" onclick="location.href='support.html'">تیکت‌های من</button> <button class="btn-ghost del" id="delAcc">حذف حساب</button></div></div>
+</div></main>
+<div id="toast"></div><script src="script.js"></script>
+<script>
+const u=currentUser();
+if(!u){document.getElementById('noU').style.display='block';}
+else{document.getElementById('yesU').style.display='block';document.getElementById('pAv').textContent=(u.name||'U').slice(0,1);document.getElementById('pName').textContent=u.name;document.getElementById('pMail').textContent=u.email+(u.phone?' • '+u.phone:'');const rk=document.getElementById('pRank');rk.textContent=u.role;rk.className='rank rank-'+u.role;document.getElementById('pDate').textContent='عضویت: '+new Date(u.date).toLocaleDateString('fa-IR');document.getElementById('eName').value=u.name;let tk=[];try{tk=JSON.parse(localStorage.getItem('light_tickets_v1')||'[]');}catch(e){}document.getElementById('pStats').textContent='تیکت‌های من: '+tk.filter(t=>t.email===u.email).length;document.getElementById('saveBtn').onclick=()=>{const all=getUsers();const f=all.find(x=>x.email===u.email);const nn=document.getElementById('eName').value.trim();if(nn.length>=2)f.name=nn;const np=document.getElementById('ePass').value;if(np){if(np.length<4){toast('رمز کوتاهه');return;}f.pass=hashPass(np);}localStorage.setItem('light_users_v1',JSON.stringify(all));toast('ذخیره شد');setTimeout(()=>location.reload(),600);};document.getElementById('logoutBtn').onclick=()=>{localStorage.removeItem('light_session_v1');location.href='index.html';};document.getElementById('delAcc').onclick=()=>{if(confirm('حساب پاک شود؟')){localStorage.setItem('light_users_v1',JSON.stringify(getUsers().filter(x=>x.email!==u.email)));localStorage.removeItem('light_session_v1');location.href='index.html';}};}
+</script>
+</body>
+</html>

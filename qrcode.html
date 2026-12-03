@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QRساز | Light</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header id="header"><nav class="nav container"><a class="logo" href="index.html"><span class="logo-badge"><svg viewBox="0 0 48 48" width="26" height="26"><rect width="48" height="48" rx="13" fill="#fff" opacity=".22"/><path d="M17 11h7v19h13v7H17V11z" fill="#fff"/></svg></span>Light <small>QR</small></a>
+<ul class="nav-links" id="navLinks"><li><a href="index.html">خانه</a></li><li><a href="lightapp.html">لایت‌اپ</a></li><li><a href="support.html">پشتیبانی</a></li></ul>
+<div class="nav-left"><span id="clock" class="clock-pill">...</span><button id="langBtn">EN</button><button id="themeBtn">🌙</button><span id="authArea"></span><div class="menu-btn" id="menuBtn">☰</div></div></nav></header>
+<main class="container"><div class="breadcrumb"><a href="index.html">خانه</a> / <b>QRساز</b></div>
+<div class="app reveal"><h2>🔳 QRساز لایت</h2><p class="muted">متن یا لینک بده، QR بگیر.</p>
+<div class="ticket-form"><textarea id="qrText" rows="3" placeholder="https://light-website.gt.tc"></textarea><div class="two"><select id="qrSize"><option value="200x200">کوچک</option><option value="300x300" selected>متوسط</option><option value="500x500">بزرگ</option></select><button class="btn" id="qrBtn" type="button">ساخت QR</button></div></div>
+<div style="text-align:center;margin-top:12px"><img id="qrImg" style="display:none;border-radius:16px;border:1px solid var(--line);max-width:100%"><div style="margin-top:8px"><a id="qrDl" class="btn-ghost" style="display:none;text-decoration:none">⬇ دانلود</a></div></div>
+<div id="qrHist" style="margin-top:12px"></div></div></main>
+<div id="toast"></div><script src="script.js"></script>
+<script>
+let hist=[];try{hist=JSON.parse(localStorage.getItem('light_qr_v1')||'[]');}catch(e){}
+function renderH(){const b=document.getElementById('qrHist');b.innerHTML=hist.length?'':'<p class="muted" style="text-align:center">هنوز چیزی نساختی.</p>';hist.slice().reverse().slice(0,6).forEach(h=>{const d=document.createElement('div');d.className='idea';const s=document.createElement('span');s.textContent=h;const btn=document.createElement('button');btn.className='btn-ghost';btn.textContent='استفاده مجدد';btn.onclick=()=>{document.getElementById('qrText').value=h;makeQR();};d.append(s,btn);b.appendChild(d);});}
+function makeQR(){const t=document.getElementById('qrText').value.trim();if(t.length<2){toast('متن بنویس');return;}const s=document.getElementById('qrSize').value;const url='https://api.qrserver.com/v1/create-qr-code/?size='+s+'&data='+encodeURIComponent(t);const img=document.getElementById('qrImg');img.src=url;img.style.display='inline-block';const dl=document.getElementById('qrDl');dl.style.display='inline-block';dl.href=url;hist.push(t);hist=hist.slice(-20);localStorage.setItem('light_qr_v1',JSON.stringify(hist));renderH();}
+document.getElementById('qrBtn').onclick=makeQR;renderH();
+</script>
+</body>
+</html>
